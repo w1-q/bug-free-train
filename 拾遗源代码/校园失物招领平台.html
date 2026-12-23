@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾遗 · 陇东学院校园失物招领平台</title>
+<meta name="description" content="拾遗：面向陇东学院的校园失物招领平台，支持信息登记、条件筛选、关键词检索与本地智能匹配。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314594A'/%3E%3Cpath d='M11 9h10a2 2 0 0 1 2 2v13l-7-4-7 4V11a2 2 0 0 1 2-2z' fill='none' stroke='%23F6F4EC' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* ============ 基础与字体变量 ============ */
+:root{
+  --paper:#F6F4EC;
+  --paper-card:#FFFDF7;
+  --ink:#1B2420;
+  --ink-2:#5C635C;
+  --ink-3:#8C8C7E;
+  --pine:#14594A;
+  --pine-dark:#0F4238;
+  --pine-soft:#E3EDE7;
+  --stamp:#A93B2C;
+  --line:#DCD6C4;
+  --line-soft:#EAE5D6;
+  --serif:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  --sans:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+  --mono:"Consolas","SFMono-Regular","Courier New",monospace;
+  --r:3px;
+  --shadow:0 1px 0 rgba(27,36,32,.04), 0 10px 24px -18px rgba(27,36,32,.45);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.7;
+  background-image:radial-gradient(circle at 12% -10%, #FBF9F2 0%, rgba(246,244,236,0) 55%);
+  background-repeat:no-repeat;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;margin:0;letter-spacing:.01em;line-height:1.32}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+
+/* ============ 顶栏 ============ */
+.top{position:sticky;top:0;z-index:40;background:rgba(246,244,236,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:30px;height:30px;flex:none}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-txt b{font-family:var(--serif);font-size:19px;letter-spacing:.14em}
+.brand-txt em{font-style:normal;font-size:10.5px;color:var(--ink-3);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:none}
+.top-post{display:none}
+.nav a{position:relative;padding:8px 2px;font-size:14.5px;color:var(--ink-2)}
+.nav a+a{margin-left:22px}
+.nav a[aria-current="page"]{color:var(--ink);font-weight:600}
+.nav a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--pine)}
+.dot{display:none;width:6px;height:6px;border-radius:50%;background:var(--stamp);margin-left:4px;vertical-align:middle}
+.dot.on{display:inline-block}
+
+/* ============ 按钮与通用件 ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 16px;border-radius:var(--r);
+  border:1px solid var(--line);background:var(--paper-card);font-size:14.5px;transition:background .15s,border-color .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--pine);border-color:var(--pine);color:#F7F5EC}
+.btn-primary:hover{background:var(--pine-dark)}
+.btn-ghost{background:transparent}
+.btn-ghost:hover{background:#EFEBDE}
+.btn-sm{min-height:36px;padding:0 13px;font-size:13.5px}
+.btn-quiet{min-height:32px;padding:0 10px;font-size:13px;color:var(--ink-2);border-color:transparent}
+.btn-quiet:hover{background:#EFEBDE}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:2px;
+  font-size:11.5px;color:var(--ink-2);background:#FBF9F1;white-space:nowrap}
+.tag-type{font-size:11.5px;letter-spacing:.08em;padding:0 7px;height:23px;border-radius:2px;border:1px solid}
+.tag-lost{color:var(--stamp);border-color:#DCB7AF;background:#FBF1EE}
+.tag-found{color:var(--pine);border-color:#B4CCC3;background:#EEF5F1}
+.tag-muted{color:var(--ink-3)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.sec-head h2{font-size:19px}
+.sec-head span{font-size:12.5px;color:var(--ink-3)}
+
+/* ============ 首页 hero ============ */
+.hero{display:grid;grid-template-columns:1fr;gap:26px;padding:26px 0 8px}
+.hero-copy{min-width:0}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--pine);letter-spacing:.12em;margin-bottom:14px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--pine);display:block}
+.hero h1{font-size:31px;line-height:1.3;letter-spacing:.01em}
+.hero h1 em{font-style:normal;color:var(--pine);border-bottom:3px double rgba(20,89,74,.35)}
+.hero p.lead{margin-top:14px;color:var(--ink-2);font-size:14.5px;max-width:34em}
+.search{margin-top:20px;display:flex;gap:0;border:1px solid var(--ink);border-radius:var(--r);background:var(--paper-card);overflow:hidden}
+.search input{flex:1;min-width:0;border:0;background:transparent;padding:12px 14px;font-size:16px;outline:none}
+.search button{display:flex;align-items:center;gap:6px;padding:0 16px;background:var(--ink);color:#F6F4EC;font-size:14px;min-height:46px}
+.search button:hover{background:#000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:13px;color:var(--ink-2)}
+.chip:hover{border-color:var(--pine);color:var(--pine)}
+.chip[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#F7F5EC}
+.stats{display:flex;gap:22px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column;gap:2px}
+.stats b{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:0}
+.stats span{font-size:11.5px;color:var(--ink-3)}
+
+.board{position:relative;margin-top:4px}
+.board figure{margin:0;position:relative;overflow:hidden;border-radius:2px;border:1px solid var(--line);background:#DED9C9}
+.board img{display:block;width:100%;height:250px;object-fit:cover;object-position:50% 55%}
+.board figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 9px;font-size:11.5px;color:#F4F1E6;
+  background:linear-gradient(to top,rgba(20,27,23,.72),rgba(20,27,23,0))}
+.note{position:absolute;right:10px;top:-14px;width:172px;padding:11px 12px 12px;background:#FFFDF3;border:1px solid #E0D9C2;
+  box-shadow:0 8px 18px -12px rgba(20,27,23,.55);transform:rotate(-2.6deg);font-size:12px;line-height:1.55}
+.note::before{content:"";position:absolute;left:50%;top:-9px;width:52px;height:17px;margin-left:-26px;background:rgba(199,190,160,.55);
+  border-left:1px solid rgba(255,255,255,.5);border-right:1px solid rgba(255,255,255,.5);transform:rotate(1.6deg)}
+.note b{display:block;font-size:12.5px;margin-bottom:2px}
+.note em{font-style:normal;color:var(--stamp);font-family:var(--mono);font-size:11px;letter-spacing:.02em}
+
+/* ============ 筛选条 ============ */
+.filters{position:sticky;top:60px;z-index:30;background:rgba(246,244,236,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:22px}
+.filters-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper-card)}
+.seg button{min-height:34px;padding:0 13px;font-size:13.5px;color:var(--ink-2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#F6F4EC}
+.sel{border:1px solid var(--line);border-radius:var(--r);background:var(--paper-card);min-height:34px;padding:0 8px;font-size:13.5px;max-width:46vw}
+.filters .grow{flex:1}
+.count{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+
+/* ============ 档案卡列表 ============ */
+.list{display:grid;grid-template-columns:1fr;gap:14px;margin:18px 0 10px}
+.card{position:relative;display:grid;grid-template-columns:1fr;gap:0;padding:15px 16px 13px;background:var(--paper-card);
+  border:1px solid var(--line);border-radius:var(--r);text-align:left;width:100%;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:#BFC7B9;box-shadow:var(--shadow);transform:translateY(-1px)}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.card-no{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.04em}
+.card-top .sp{flex:1}
+.card h3{font-size:16.5px;line-height:1.45;margin-bottom:6px}
+.card .desc{color:var(--ink-2);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:12.5px;color:var(--ink-3)}
+.card .meta i{display:inline-flex;align-items:center;gap:4px;font-style:normal}
+.card .meta .ic{width:14px;height:14px}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line-soft)}
+.card-foot .sp{flex:1}
+.card .thumb{position:absolute;right:14px;top:44px;width:54px;height:54px;object-fit:cover;border:1px solid var(--line);border-radius:2px}
+.card.has-img h3,.card.has-img .desc{padding-right:66px}
+.card.is-claimed{background:#FAF8F0}
+.card.is-claimed h3{color:var(--ink-2)}
+.stamp{position:absolute;right:12px;top:12px;transform:rotate(-9deg);border:1.5px solid rgba(169,59,44,.5);color:rgba(169,59,44,.72);
+  font-family:var(--serif);font-size:12px;letter-spacing:.18em;padding:1px 7px;border-radius:2px;background:rgba(255,255,255,.35)}
+.list-end{font-size:12.5px;color:var(--ink-3);text-align:center;padding:18px 0 6px}
+
+/* ============ 空态 ============ */
+.empty{padding:46px 18px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);background:rgba(255,253,247,.6)}
+.empty svg{width:52px;height:52px;stroke:var(--ink-3);fill:none;stroke-width:1.3;margin-bottom:10px}
+.empty h3{font-size:16px;margin-bottom:6px}
+.empty p{font-size:13.5px;color:var(--ink-2);margin-bottom:14px}
+
+/* ============ 详情弹层 ============ */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal[hidden]{display:none}
+.modal-bg{position:absolute;inset:0;background:rgba(20,27,23,.42);backdrop-filter:blur(2px)}
+.modal-card{position:relative;width:100%;max-width:660px;max-height:92vh;overflow:auto;background:var(--paper-card);
+  border:1px solid var(--line);border-radius:6px 6px 0 0;box-shadow:0 -10px 40px -20px rgba(0,0,0,.5)}
+.modal-head{position:sticky;top:0;display:flex;align-items:flex-start;gap:10px;padding:16px 16px 12px;background:var(--paper-card);border-bottom:1px solid var(--line-soft)}
+.modal-head h2{font-size:19px;line-height:1.4;flex:1;min-width:0}
+.modal-body{padding:16px}
+.modal-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px;background:var(--paper-card);border-top:1px solid var(--line-soft)}
+.modal-foot .btn{flex:1}
+.dl{display:grid;grid-template-columns:76px 1fr;gap:2px 10px;font-size:14px;margin:14px 0}
+.dl dt{color:var(--ink-3);font-size:13px}
+.dl dd{margin:0}
+.desc-box{background:#FBF9F1;border:1px solid var(--line-soft);border-radius:var(--r);padding:12px;font-size:14px;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.detail-img{width:100%;max-height:240px;object-fit:cover;border-radius:2px;border:1px solid var(--line)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.field label b{color:var(--stamp);font-weight:400}
+.inp{width:100%;min-height:44px;padding:10px 12px;background:#FFFEFB;border:1px solid var(--line);border-radius:var(--r);font-size:16px}
+.inp:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px rgba(20,89,74,.1)}
+textarea.inp{min-height:104px;resize:vertical;line-height:1.65}
+.row2{display:grid;grid-template-columns:1fr;gap:12px}
+.err{display:none;color:var(--stamp);font-size:12.5px;margin-top:5px}
+.err.on{display:block}
+.preview{position:relative;display:inline-block;margin-top:8px}
+.preview img{width:96px;height:96px;object-fit:cover;border:1px solid var(--line)}
+.preview button{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+.note-line{font-size:12px;color:var(--ink-3);line-height:1.6}
+
+/* ============ 匹配页 ============ */
+.match-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--paper-card);padding:16px}
+.panel h3{font-size:16px;margin-bottom:4px}
+.panel .hint{font-size:12.5px;color:var(--ink-3);margin-bottom:12px}
+.pick{display:grid;gap:8px;margin-top:4px}
+.pick button{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;text-align:left;padding:10px 11px;border:1px solid var(--line);
+  border-radius:var(--r);background:#FFFEFB;font-size:13.5px;min-height:52px}
+.pick button:hover{border-color:#B4CCC3}
+.pick button[aria-pressed="true"]{border-color:var(--pine);background:var(--pine-soft)}
+.pick .mono{font-size:11px;color:var(--ink-3);grid-column:1/2}
+.pick b{font-weight:600;grid-column:2/3;font-size:13.5px;line-height:1.4}
+.pick em{font-style:normal;grid-column:1/3;font-size:12px;color:var(--ink-3)}
+.score-card{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:13px 14px;border:1px solid var(--line);border-radius:var(--r);background:#FFFEFB;margin-bottom:10px;text-align:left;width:100%;cursor:pointer}
+.score-card:hover{border-color:#BFC7B9;box-shadow:var(--shadow)}
+.score-card h4{font-size:15px;font-family:var(--sans);font-weight:600;line-height:1.45}
+.score-card .who{grid-column:1/2;font-size:12px;color:var(--ink-3)}
+.score-num{grid-row:1/3;grid-column:2/3;align-self:center;font-family:var(--mono);font-size:20px;color:var(--pine);font-weight:600}
+.bar{grid-column:1/3;height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--pine)}
+.reasons{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.reasons .tag{background:var(--pine-soft);border-color:#C6DACE;color:var(--pine)}
+.algo{display:grid;gap:8px;margin-top:12px}
+.algo div{display:flex;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.algo b{font-family:var(--mono);color:var(--ink);flex:none;min-width:52px}
+.formula{font-family:var(--mono);font-size:12.5px;background:#FBF9F1;border:1px solid var(--line-soft);padding:10px 11px;border-radius:var(--r);
+  color:var(--ink);overflow-x:auto;white-space:nowrap;margin-top:10px}
+
+/* ============ 发布页 / 我的 ============ */
+.page-head{padding:24px 0 6px}
+.page-head h1{font-size:26px}
+.page-head p{color:var(--ink-2);font-size:14px;margin-top:8px}
+.form-card{max-width:660px;margin:18px 0 30px;background:var(--paper-card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.type-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.type-pick button{padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);background:#FFFEFB;text-align:left;min-height:62px}
+.type-pick button b{display:block;font-size:14.5px;margin-bottom:2px}
+.type-pick button em{font-style:normal;font-size:12px;color:var(--ink-3)}
+.type-pick button[aria-pressed="true"]{border-color:var(--pine);background:var(--pine-soft);box-shadow:inset 0 0 0 1px var(--pine)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:16px 0 18px;overflow-x:auto}
+.tabs button{min-height:40px;padding:0 14px;font-size:14px;color:var(--ink-2);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--pine)}
+.item-row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.item-row h4{font-size:15px;font-family:var(--sans);font-weight:600;line-height:1.45}
+.item-row .sub{font-size:12.5px;color:var(--ink-3);grid-column:1/2}
+.item-row .acts{grid-column:2/3;grid-row:1/3;display:flex;align-items:center;gap:4px}
+.msg{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+.msg .t{font-family:var(--mono);font-size:11px;color:var(--ink-3);grid-column:1/3}
+.msg .k{width:6px;height:6px;border-radius:50%;background:var(--pine);margin-top:8px}
+.msg .k.read{background:var(--line)}
+.data-tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 40px;padding-top:18px;border-top:1px solid var(--line)}
+.data-tools .note-line{flex:1 1 220px;align-self:center}
+
+/* ============ 提示条 ============ */
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,14px);z-index:200;max-width:88vw;padding:10px 16px;border-radius:100px;
+  background:var(--ink);color:#F6F4EC;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 页脚 ============ */
+.foot{margin-top:34px;border-top:1px solid var(--line);padding:22px 0 96px;font-size:12px;color:var(--ink-3);line-height:1.9}
+.foot b{color:var(--ink-2);font-weight:600}
+
+/* ============ 移动端底部导航 ============ */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(246,244,236,.97);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:11px;color:var(--ink-3)}
+.tabbar a[aria-current="page"]{color:var(--pine)}
+.tabbar .ic{width:21px;height:21px}
+.tabbar .dot{position:absolute;margin-left:14px;margin-top:-14px}
+
+/* ============ 断点 ============ */
+@media (min-width:640px){
+  body{font-size:15.5px}
+  .row2{grid-template-columns:1fr 1fr}
+  .board img{height:320px}
+  .note{width:196px;right:16px}
+  .modal{align-items:center;padding:24px}
+  .modal-card{border-radius:6px;max-height:88vh}
+  .list{grid-template-columns:1fr 1fr}
+  .hero h1{font-size:36px}
+}
+@media (min-width:900px){
+  .wrap{padding:0 28px}
+  .nav{display:flex;margin-left:26px}
+  .top-post{display:inline-flex}
+  .top-in{height:68px;gap:0}
+  .filters{top:68px}
+  .hero{grid-template-columns:1.06fr .94fr;gap:40px;padding:40px 0 10px;align-items:center}
+  .hero h1{font-size:43px;line-height:1.28}
+  .hero p.lead{font-size:15px}
+  .board img{height:412px}
+  .note{width:214px;top:18px;right:-16px}
+  .tabbar{display:none}
+  .foot{padding-bottom:34px}
+  .match-grid{grid-template-columns:340px 1fr;align-items:start}
+  .form-card,.page-head,.detail-wrap{padding-left:0}
+  .list{gap:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 12.5 12.5 20 4 11.5V4h7.5z"/><circle cx="8.4" cy="8.4" r="1.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1L19 10.5l-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.8 3.7-5.6 7.2-5.6s6.3 1.8 7.2 5.6"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 6.5h16v10H9l-5 3.5z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4 4 4"/><path d="M4.5 15v4h15v-4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#/square" aria-label="拾遗 首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="2" fill="#14594A"/><path d="M11 9h10a2 2 0 0 1 2 2v13l-7-4-7 4V11a2 2 0 0 1 2-2z" fill="none" stroke="#F6F4EC" stroke-width="1.9"/></svg>
+      <span class="brand-txt"><b>拾遗</b><em>陇东学院 · 校园失物招领</em></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/square" data-nav="square">失物广场</a>
+      <a href="#/match" data-nav="match">智能匹配</a>
+      <a href="#/publish" data-nav="publish">发布信息</a>
+      <a href="#/mine" data-nav="mine">我的<span class="dot" id="navDot"></span></a>
+    </nav>
+    <span style="flex:1"></span>
+    <a class="btn btn-primary btn-sm top-post" href="#/publish"><svg class="ic" aria-hidden="true"><use href="#i-plus" xlink:href="#i-plus"/></svg>发布信息</a>
+  </div>
+</header>
+
+<main id="view" class="wrap" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="wrap" style="padding:0">
+    <p><b>拾遗</b> · 校园失物招领平台（课程设计作品）｜陇东学院 数学与信息工程学院 人工智能1班 魏秋艳 2026741149</p>
+    <p>演示说明：本页面为纯前端单页应用，全部数据保存在当前浏览器的 localStorage 中，不同设备与浏览器之间不互通；示例条目均为教学用虚构数据。</p>
+  </div>
+</footer>
+
+<nav class="tabbar" id="tabbar" aria-label="底部导航">
+  <a href="#/square" data-nav="square"><svg class="ic" aria-hidden="true"><use href="#i-grid" xlink:href="#i-grid"/></svg>广场</a>
+  <a href="#/match" data-nav="match"><svg class="ic" aria-hidden="true"><use href="#i-spark" xlink:href="#i-spark"/></svg>匹配</a>
+  <a href="#/publish" data-nav="publish"><svg class="ic" aria-hidden="true"><use href="#i-plus" xlink:href="#i-plus"/></svg>发布</a>
+  <a href="#/mine" data-nav="mine"><svg class="ic" aria-hidden="true"><use href="#i-user" xlink:href="#i-user"/></svg>我的<span class="dot" id="tabDot"></span></a>
+</nav>
+
+<div class="modal" id="modal" hidden aria-hidden="true">
+  <div class="modal-bg" data-act="close"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" id="modalCard"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   拾遗 · 校园失物招领平台
+   单文件前端演示：hash 路由 + localStorage + 本地文本相似度匹配
+   ========================================================= */
+(function(){
+'use strict';
+
+const STORE_KEY = 'shiyi.campus.v1';
+const ME = '魏秋艳';
+
+const CATS = ['证件','电子产品','书籍','钥匙','雨具','包袋','生活用品','其他'];
+const BUILDINGS = ['第一教学楼','第二教学楼','第三教学楼','实验楼','图书馆','学生一食堂','体育馆','西门快递驿站','6号宿舍楼','操场'];
+
+/* ---------- 工具函数 ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+function fmtTime(iso){
+  const d = new Date(iso); if (isNaN(d)) return '—';
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function fmtShort(iso){
+  const d = new Date(iso); if (isNaN(d)) return '—';
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  if (sameDay) return '今天 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const diff = (now - d) / 3600000;
+  if (diff >= 0 && diff < 24) return Math.max(1, Math.round(diff)) + ' 小时前';
+  return (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+function hoursBetween(a, b){ return (new Date(a) - new Date(b)) / 3600000; }
+function uid(){ return 'LF2026-' + String(Date.now()).slice(-5); }
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+/* ---------- 数据层 ---------- */
+function seed(){
+  const D = (d, t) => '2026-' + d + 'T' + t;
+  return {
+    items: [
+      { id:'LF2026-042', type:'lost', title:'白色无线耳机（充电盒有划痕）', cat:'电子产品', place:'体育馆羽毛球场 2 号场地边',
+        time:D('12-17','17:50'), desc:'白色无线耳机一副，充电盒盖内侧有一道浅划痕，右耳外壳有一个很小的磕点。打完球收拾东西时发现耳机不见了，可能落在场地边的长椅上。',
+        contact:'微信 wei_qy2026', owner:ME, status:'open', img:null, createdAt:D('12-17','18:05') },
+      { id:'LF2026-041', type:'found', title:'灰色折叠雨伞', cat:'雨具', place:'第二教学楼 A203 教室',
+        time:D('12-18','20:05'), desc:'晚自习结束后在 A203 最后一排靠窗座位捡到一把灰色折叠伞，伞柄有轻微磨损，已带回宿舍保管，凭伞面图案认领。',
+        contact:'QQ 472819305', owner:'陈嘉禾', status:'open', img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HguCbHnEUo1jxuxTwdwcrbc1n0d', createdAt:D('12-18','20:30') },
+      { id:'LF2026-040', type:'lost', title:'校园一卡通（蓝色卡套）', cat:'证件', place:'图书馆三楼自习区',
+        time:D('12-18','16:20'), desc:'蓝色卡套里装校园一卡通，卡套背面贴着一张手写课程表，卡面学号 2026741149。离开自习区时可能落在靠窗第三个座位。',
+        contact:'手机 138****6042', owner:ME, status:'open', img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ze5qbX13Io4e7BxnglPcMMzbnjd', createdAt:D('12-18','17:10') },
+      { id:'LF2026-039', type:'found', title:'白色无线耳机（含充电盒）', cat:'电子产品', place:'体育馆羽毛球场 3 号场地边',
+        time:D('12-17','18:40'), desc:'羽毛球场边线附近捡到白色无线耳机一副、充电盒完好，右耳电量指示灯正常。请描述耳机盒上贴纸位置以核对。',
+        contact:'微信 chen_xy2026', owner:'许晨曦', status:'open', img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Apz3bWXe6oDwA6xinhscP325nUn', createdAt:D('12-17','19:05') },
+      { id:'LF2026-038', type:'found', title:'黑色双肩包（内有《线性代数》教材）', cat:'包袋', place:'学生一食堂二楼',
+        time:D('12-16','12:15'), desc:'食堂二楼靠楼梯的座位旁发现黑色双肩包，内有《线性代数》教材、笔记本与一把钥匙。已交至一食堂服务台登记。',
+        contact:'食堂服务台 0934-****120', owner:'一食堂服务台', status:'claimed', img:null, createdAt:D('12-16','12:40') },
+      { id:'LF2026-037', type:'lost', title:'宿舍钥匙（小熊挂饰）', cat:'钥匙', place:'6号宿舍楼 3 层洗漱间',
+        time:D('12-15','22:10'), desc:'钥匙串上有一只棕色小熊挂饰和三把钥匙（含宿舍门与柜门）。当晚洗漱后可能落在洗漱间窗台。',
+        contact:'QQ 103****558', owner:'马晓燕', status:'open', img:null, createdAt:D('12-15','22:35') },
+      { id:'LF2026-036', type:'found', title:'《高等数学（上册）》教材', cat:'书籍', place:'实验楼 B502 机房',
+        time:D('12-14','15:50'), desc:'机房 12 号机位桌下捡到一本高数教材，扉页写有姓名缩写与班级，内页有大量红笔批注，期末复习的同学应该很着急。',
+        contact:'手机 189****3376', owner:'李文博', status:'open', img:null, createdAt:D('12-14','16:20') },
+      { id:'LF2026-035', type:'lost', title:'蓝色保温杯（杯身有贴纸）', cat:'生活用品', place:'图书馆一楼大厅',
+        time:D('12-13','09:30'), desc:'550 毫升蓝色保温杯，杯身贴有一张海边的旅行贴纸，杯盖为黑色。上午在图书馆一楼大厅自习时放在沙发扶手旁。',
+        contact:'微信 wei_qy2026', owner:ME, status:'open', img:null, createdAt:D('12-13','10:05') },
+      { id:'LF2026-034', type:'found', title:'学生证（信息工程学院）', cat:'证件', place:'西门快递驿站取件台',
+        time:D('12-12','17:25'), desc:'快递驿站取件台发现学生证一张，证件照片为男生、短发，已交由驿站工作人员暂存，请失主携带本人身份证领取。',
+        contact:'西门驿站 0934-****886', owner:'西门快递驿站', status:'claimed', img:null, createdAt:D('12-12','17:50') },
+      { id:'LF2026-033', type:'lost', title:'黑色 U 盘（32G，带挂绳）', cat:'电子产品', place:'实验楼 A305 计算机房',
+        time:D('12-11','14:10'), desc:'课后发现 U 盘落在机房主机前置接口上，黑色金属外壳、带灰色挂绳，内有一份小组课程设计文档，非常重要。',
+        contact:'QQ 287****041', owner:'王一鸣', status:'open', img:null, createdAt:D('12-11','15:00') },
+      { id:'LF2026-032', type:'found', title:'黑框眼镜（度数较高）', cat:'生活用品', place:'第三教学楼 二层走廊',
+        time:D('12-19','08:40'), desc:'走廊窗台上捡到黑框眼镜一副，镜片较厚，镜腿内侧有轻微掉漆，已放在第三教学楼一层值班室。',
+        contact:'值班室 0934-****233', owner:'第三教学楼值班室', status:'open', img:null, createdAt:D('12-19','09:10') }
+    ],
+    claims: [
+      { id:'C-0007', itemId:'LF2026-038', by:'刘思远', note:'包里有我的《线性代数》教材，扉页写了我的名字首字母 LS Y，钥匙是宿舍柜门的。',
+        contact:'手机 150****2211', status:'approved', at:D('12-16','15:02') },
+      { id:'C-0008', itemId:'LF2026-034', by:'赵子豪', note:'信息工程学院 2025 级，学生证后四位 2216，已带身份证去驿站领取。',
+        contact:'手机 137****9930', status:'approved', at:D('12-13','10:18') }
+    ],
+    messages: [
+      { id:'M-1', at:D('12-19','09:20'), title:'新登记：黑框眼镜', body:'第三教学楼值班室登记了一条招领信息，与你 12 月 17 日的浏览分类相同。', read:false },
+      { id:'M-2', at:D('12-18','21:02'), title:'你的寻物信息已进入匹配池', body:'系统将为「校园一卡通（蓝色卡套）」持续比对新增的招领记录。', read:false },
+      { id:'M-3', at:D('12-16','15:10'), title:'认领已通过', body:'「黑色双肩包」的认领申请已由发布者确认，物品状态更新为已认领。', read:true }
+    ]
+  };
+}
+
+let DB = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) { const s = seed(); localStorage.setItem(STORE_KEY, JSON.stringify(s)); return s; }
+    const obj = JSON.parse(raw);
+    if (!obj || !Array.isArray(obj.items)) throw new Error('bad');
+    obj.claims = obj.claims || []; obj.messages = obj.messages || [];
+    return obj;
+  }catch(e){
+    const s = seed();
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(_){}
+    return s;
+  }
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch(e){ toast('本地存储空间不足，本次修改未能保存'); }
+}
+
+/* ---------- 业务查询 ---------- */
+const byId = id => DB.items.find(i => i.id === id);
+const openItems = () => DB.items.filter(i => i.status !== 'claimed');
+function buildingOf(place){
+  const hit = BUILDINGS.find(b => String(place).indexOf(b) === 0 || String(place).indexOf(b) > -1);
+  return hit || String(place).split(/[\s,，、]/)[0];
+}
+function stats(){
+  const total = DB.items.length;
+  const claimed = DB.items.filter(i => i.status === 'claimed').length;
+  const claimedItems = DB.items.filter(i => i.status === 'claimed');
+  let avg = 0;
+  if (claimedItems.length){
+    const hs = claimedItems.map(i => {
+      const c = DB.claims.filter(c => c.itemId === i.id).sort((a,b)=> new Date(a.at)-new Date(b.at))[0];
+      return c ? Math.max(0.5, hoursBetween(c.at, i.time)) : null;
+    }).filter(v => v !== null);
+    avg = hs.length ? Math.round(hs.reduce((a,b)=>a+b,0) / hs.length) : 0;
+  }
+  return { total, claimed, open: total - claimed, avg };
+}
+
+/* ---------- 匹配算法：TF-IDF（字二元组）余弦 + 类别/地点/时间加权 ---------- */
+function norm(s){
+  return String(s || '').toLowerCase().replace(/[\s\p{P}]/gu, '');
+}
+function bigrams(s){
+  const t = norm(s), out = [];
+  for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2));
+  if (t.length === 1) out.push(t);
+  return out;
+}
+function docText(it){ return [it.title, it.desc, it.cat, it.place].join(' '); }
+function buildIndex(items){
+  const df = Object.create(null), docs = items.map(i => bigrams(docText(i)));
+  docs.forEach(g => { new Set(g).forEach(k => { df[k] = (df[k] || 0) + 1; }); });
+  return { df, N: items.length };
+}
+function vector(text, idx){
+  const grams = bigrams(text), tf = Object.create(null);
+  grams.forEach(g => { tf[g] = (tf[g] || 0) + 1; });
+  const v = Object.create(null);
+  Object.keys(tf).forEach(k => {
+    const idf = Math.log((idx.N + 1) / ((idx.df[k] || 0) + 1)) + 1;
+    v[k] = (tf[k] / grams.length) * idf;
+  });
+  return v;
+}
+function cosine(a, b){
+  let dot = 0, na = 0, nb = 0;
+  for (const k in a){ na += a[k]*a[k]; if (b[k]) dot += a[k]*b[k]; }
+  for (const k in b){ nb += b[k]*b[k]; }
+  return (!na || !nb) ? 0 : dot / (Math.sqrt(na) * Math.sqrt(nb));
+}
+const W = { text:0.45, cat:0.20, place:0.20, time:0.15 };
+
+function overlapCoeff(a, b){
+  const A = new Set(bigrams(a)), B = new Set(bigrams(b));
+  if (!A.size || !B.size) return 0;
+  let inter = 0;
+  A.forEach(k => { if (B.has(k)) inter++; });
+  return inter / Math.min(A.size, B.size);
+}
+
+function scorePair(q, c, idx){
+  const va = vector(docText(q), idx), vb = vector(docText(c), idx);
+  const cos = cosine(va, vb);
+  const ovl = overlapCoeff(docText(q), docText(c));
+  const textSim = Math.min(1, 1.25 * (0.55 * cos + 0.45 * ovl));
+  const catSim = (q.cat === c.cat) ? 1 : 0;
+  let placeSim = 0;
+  if (buildingOf(q.place) === buildingOf(c.place)) placeSim = 0.7;
+  placeSim = Math.min(1, placeSim + 0.3 * cosine(vector(q.place, idx), vector(c.place, idx)));
+
+  let dh = hoursBetween(c.time, q.time);       // 招领相对寻物的时间差
+  const reversed = dh < 0;
+  dh = Math.abs(dh);
+  let timeSim = Math.exp(-dh / 72);            // 72 小时为特征衰减尺度
+  if (reversed) timeSim *= 0.55;               // 先被捡到后丢失，可信度下降
+
+  const raw = W.text*textSim + W.cat*catSim + W.place*placeSim + W.time*timeSim;
+
+  /* 命中理由 */
+  const reasons = [];
+  if (catSim) reasons.push('同分类：' + c.cat);
+  if (buildingOf(q.place) === buildingOf(c.place)) reasons.push('同地点：' + buildingOf(c.place));
+  if (dh <= 6 && !reversed) reasons.push('时间相差 ' + dh.toFixed(1).replace('.0','') + ' 小时');
+  const shared = Object.keys(va).filter(k => vb[k]).map(k => norm(k)).filter(k => k.length >= 2);
+  const uniq = Array.from(new Set(shared)).slice(0, 3);
+  if (uniq.length) reasons.push('关键词重合：' + uniq.join('、'));
+  return { score: Math.min(1, raw), parts:{ textSim, catSim, placeSim, timeSim }, reasons, dh, reversed };
+}
+function matchFor(q){
+  const idx = buildIndex(DB.items);
+  const pool = DB.items.filter(i => i.id !== q.id && i.status !== 'claimed' && i.type !== q.type);
+  return pool.map(c => Object.assign({ item:c }, scorePair(q, c, idx)))
+             .sort((a,b) => b.score - a.score);
+}
+
+/* ---------- 通用片段 ---------- */
+const view = $('#view');
+const S = { filter:{ type:'all', cat:'', bld:'', range:'all', q:'' }, matchId:null, mineTab:'posts' };
+const icon = (id, cls) => `<svg class="ic ${cls||''}" aria-hidden="true"><use href="#${id}" xlink:href="#${id}"/></svg>`;
+
+function queryItems(){
+  const f = S.filter, now = new Date();
+  return DB.items.filter(it => {
+    if (f.type !== 'all' && it.type !== f.type) return false;
+    if (f.cat && it.cat !== f.cat) return false;
+    if (f.bld && buildingOf(it.place) !== f.bld) return false;
+    if (f.range !== 'all'){
+      const h = (now - new Date(it.time)) / 3600000;
+      if (f.range === '24' && h > 24) return false;
+      if (f.range === '168' && h > 168) return false;
+    }
+    if (f.q){
+      const t = norm(f.q);
+      const bag = norm([it.title, it.desc, it.cat, it.place, it.id].join(' '));
+      if (bag.indexOf(t) < 0) return false;
+    }
+    return true;
+  }).sort((a,b) => new Date(b.time) - new Date(a.time));
+}
+
+function cardHTML(it){
+  const claimed = it.status === 'claimed';
+  return `<div class="card ${it.img ? 'has-img' : ''} ${claimed ? 'is-claimed' : ''}" role="button" tabindex="0" data-id="${esc(it.id)}" aria-label="${esc(it.title)}，查看详情">
+    ${claimed ? '<span class="stamp">已认领</span>' : ''}
+    <div class="card-top">
+      <span class="card-no mono">${esc(it.id)}</span>
+      <span class="tag-type ${it.type === 'lost' ? 'tag-lost' : 'tag-found'}">${it.type === 'lost' ? '寻物' : '招领'}</span>
+      <span class="sp"></span>
+    </div>
+    <h3>${esc(it.title)}</h3>
+    <p class="desc">${esc(it.desc)}</p>
+    ${it.img ? `<img class="thumb" src="${it.img}" alt="${esc(it.cat)}照片">` : ''}
+    <div class="meta">
+      <i>${icon('i-pin')}${esc(it.place)}</i>
+      <i>${icon('i-clock')}${fmtShort(it.time)}</i>
+    </div>
+    <div class="card-foot">
+      <span class="tag">${esc(it.cat)}</span>
+      <span class="tag tag-muted">${claimed ? '已完成' : '等待认领'}</span>
+      <span class="sp"></span>
+      <span style="font-size:12.5px;color:var(--ink-2)">查看详情</span>
+    </div>
+  </div>`;
+}
+
+function emptyHTML(title, text, act){
+  return `<div class="empty">
+    ${icon('i-box')}
+    <h3>${title}</h3>
+    <p>${text}</p>
+    ${act || ''}
+  </div>`;
+}
+
+/* =========================================================
+   视图一：失物广场
+   ========================================================= */
+function viewSquare(){
+  const st = stats(), items = queryItems(), f = S.filter;
+  const newest = DB.items.slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+  view.innerHTML = `
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="kicker">校园失物招领 · 校内试运行</span>
+      <h1>丢了东西，<br>先别急着<em>买新的</em>。</h1>
+      <p class="lead">登记一条信息，系统会在全校的失物记录里比对地点、时间与描述中的关键词，把最可能属于你的那一条排到前面。</p>
+      <form class="search" id="searchForm" role="search">
+        <input id="q" type="search" placeholder="搜索物品名称、地点或编号，如“雨伞”“图书馆”" value="${esc(f.q)}" aria-label="搜索失物信息">
+        <button type="submit">${icon('i-search')}搜索</button>
+      </form>
+      <div class="chips" role="group" aria-label="按分类快速筛选">
+        ${CATS.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${f.cat === c}">${esc(c)}</button>`).join('')}
+      </div>
+      <div class="stats">
+        <div><b class="mono">${st.open}</b><span>在库待认领</span></div>
+        <div><b class="mono">${st.claimed}</b><span>累计认领成功</span></div>
+        <div><b class="mono">${st.avg || '—'}</b><span>平均认领用时（小时）</span></div>
+      </div>
+    </div>
+    <div class="board">
+      <figure>
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Vpu3bJILKocpaBxhGAQcCD3VnUg" alt="教学楼走廊里的校园失物招领公告板">
+        <figcaption>第一教学楼二层公告板 · 线下登记点之一</figcaption>
+      </figure>
+      ${newest ? `<div class="note">
+        <b>今日新登记</b>
+        ${esc(newest.title)}
+        <div class="note-line"><em>${esc(newest.id)}</em> · ${esc(buildingOf(newest.place))}</div>
+      </div>` : ''}
+    </div>
+  </section>
+
+  <div class="filters">
+    <div class="filters-in">
+      <div class="seg" role="group" aria-label="信息类型">
+        <button type="button" data-type="all" aria-pressed="${f.type === 'all'}">全部</button>
+        <button type="button" data-type="lost" aria-pressed="${f.type === 'lost'}">寻物</button>
+        <button type="button" data-type="found" aria-pressed="${f.type === 'found'}">招领</button>
+      </div>
+      <select class="sel" id="fCat" aria-label="按分类筛选">
+        <option value="">全部分类</option>
+        ${CATS.map(c => `<option value="${esc(c)}" ${f.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+      </select>
+      <select class="sel" id="fBld" aria-label="按地点筛选">
+        <option value="">全部地点</option>
+        ${BUILDINGS.map(b => `<option value="${esc(b)}" ${f.bld === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}
+      </select>
+      <select class="sel" id="fRange" aria-label="按时间范围筛选">
+        <option value="all" ${f.range === 'all' ? 'selected' : ''}>全部时间</option>
+        <option value="24" ${f.range === '24' ? 'selected' : ''}>24 小时内</option>
+        <option value="168" ${f.range === '168' ? 'selected' : ''}>7 天内</option>
+      </select>
+      <span class="grow"></span>
+      <span class="count">命中 ${items.length} 条</span>
+      <button class="btn btn-quiet" type="button" id="resetFilter">清除条件</button>
+    </div>
+  </div>
+
+  <section style="margin-top:20px">
+    <div class="sec-head">
+      <h2>失物广场</h2>
+      <span>共 ${DB.items.length} 条登记 · 在库 ${st.open} 条</span>
+    </div>
+    ${items.length ? `<div class="list">${items.map(cardHTML).join('')}</div>
+      <p class="list-end">已显示全部 ${items.length} 条记录 · 数据保存在本机浏览器</p>`
+      : emptyHTML('没有符合条件的记录', '换个分类或时间范围试试，也可以直接发布一条新的寻物信息。',
+          '<a class="btn btn-primary" href="#/publish">发布寻物信息</a>')}
+  </section>`;
+
+  $('#searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    S.filter.q = $('#q').value.trim();
+    render();
+  });
+  $$('.chip', view).forEach(b => b.addEventListener('click', () => {
+    S.filter.cat = (S.filter.cat === b.dataset.cat) ? '' : b.dataset.cat;
+    render();
+  }));
+  $$('.seg button', view).forEach(b => b.addEventListener('click', () => {
+    S.filter.type = b.dataset.type;
+    render();
+  }));
+  $('#fCat').addEventListener('change', e => { S.filter.cat = e.target.value; render(); });
+  $('#fBld').addEventListener('change', e => { S.filter.bld = e.target.value; render(); });
+  $('#fRange').addEventListener('change', e => { S.filter.range = e.target.value; render(); });
+  $('#resetFilter').addEventListener('click', () => {
+    S.filter = { type:'all', cat:'', bld:'', range:'all', q:'' };
+    render();
+    toast('筛选条件已清除');
+  });
+  $$('.card', view).forEach(c => {
+    c.addEventListener('click', () => openDetail(c.dataset.id));
+    c.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDetail(c.dataset.id); }
+    });
+  });
+}
+
+/* =========================================================
+   详情弹层
+   ========================================================= */
+function showModal(html){
+  $('#modalCard').innerHTML = html;
+  const m = $('#modal');
+  m.hidden = false;
+  m.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+  const focus = $('#modalCard .btn, #modalCard input, #modalCard h2');
+  if (focus) focus.focus({ preventScroll:true });
+}
+function closeModal(){
+  const m = $('#modal');
+  m.hidden = true;
+  m.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+  $('#modalCard').innerHTML = '';
+}
+function openDetail(id){
+  const it = byId(id);
+  if (!it) { toast('记录不存在或已被删除'); return; }
+  const mine = it.owner === ME;
+  const claims = DB.claims.filter(c => c.itemId === id);
+  const approved = claims.find(c => c.status === 'approved');
+  const top = it.status !== 'claimed' ? matchFor(it).slice(0,2).filter(m => m.score >= 0.4) : [];
+
+  showModal(`
+    <div class="modal-head">
+      <div style="flex:1;min-width:0">
+        <h2 id="modalTitle">${esc(it.title)}</h2>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap">
+          <span class="tag-type ${it.type === 'lost' ? 'tag-lost' : 'tag-found'}">${it.type === 'lost' ? '寻物' : '招领'}</span>
+          <span class="card-no mono">${esc(it.id)}</span>
+          <span class="tag">${esc(it.cat)}</span>
+          ${it.status === 'claimed' ? '<span class="tag" style="color:var(--stamp);border-color:#DCB7AF;background:#FBF1EE">已认领</span>' : '<span class="tag" style="color:var(--pine);border-color:#B4CCC3;background:#EEF5F1">等待认领</span>'}
+        </div>
+      </div>
+      <button class="btn btn-quiet" data-act="close" aria-label="关闭">${icon('i-close')}</button>
+    </div>
+    <div class="modal-body">
+      ${it.img ? `<img class="detail-img" src="${it.img}" alt="${esc(it.title)}">` : ''}
+      <dl class="dl">
+        <dt>地点</dt><dd>${esc(it.place)}</dd>
+        <dt>${it.type === 'lost' ? '丢失时间' : '拾获时间'}</dt><dd>${fmtTime(it.time)}</dd>
+        <dt>发布者</dt><dd>${esc(it.owner)}${mine ? '（我）' : ''}</dd>
+        <dt>联系方式</dt><dd>${esc(it.contact)}</dd>
+        <dt>登记时间</dt><dd>${fmtTime(it.createdAt)}</dd>
+      </dl>
+      <div class="desc-box">${esc(it.desc)}</div>
+      ${approved ? `<p class="note-line" style="margin-top:12px">该物品已由 ${esc(approved.by)} 认领，于 ${fmtTime(approved.at)} 完成交接。</p>` : ''}
+      ${top.length ? `<div style="margin-top:16px">
+        <p style="font-size:13px;color:var(--ink-2);margin-bottom:8px">可能相关（本地匹配）</p>
+        ${top.map(m => `<div class="score-card" style="cursor:default">
+          <h4>${esc(m.item.title)}</h4>
+          <span class="score-num">${Math.round(m.score*100)}</span>
+          <span class="who">${esc(m.item.type === 'lost' ? '寻物' : '招领')} · ${esc(buildingOf(m.item.place))} · ${fmtShort(m.item.time)}</span>
+          <div class="bar"><i style="width:${Math.round(m.score*100)}%"></i></div>
+        </div>`).join('')}
+      </div>` : ''}
+      ${mine && claims.length ? `<div style="margin-top:16px">
+        <p style="font-size:13px;color:var(--ink-2);margin-bottom:8px">认领申请（${claims.length}）</p>
+        ${claims.map(c => `<div class="item-row">
+          <h4>${esc(c.by)} · ${esc(c.status === 'approved' ? '已通过' : c.status === 'rejected' ? '已拒绝' : '待处理')}</h4>
+          <span class="sub">${esc(c.note)}</span>
+          <div class="acts">${c.status === 'pending' ? `<button class="btn btn-sm" data-act="approve" data-cid="${esc(c.id)}">通过</button><button class="btn btn-sm btn-ghost" data-act="reject" data-cid="${esc(c.id)}">拒绝</button>` : ''}</div>
+        </div>`).join('')}
+      </div>` : ''}
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-act="copy" data-text="${esc(it.contact)}">${icon('i-tag')}复制联系方式</button>
+      ${it.status === 'claimed' ? '' : mine
+        ? `<button class="btn btn-primary" data-act="mark" data-id="${esc(it.id)}">${icon('i-check')}标记为已认领</button>`
+        : `<button class="btn btn-primary" data-act="claim" data-id="${esc(it.id)}">${icon('i-msg')}这是我的</button>`}
+    </div>`);
+  wireModal();
+}
+
+function wireModal(){ /* 弹层内的操作统一委托到 document，见下方监听器 */ }
+
+document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'close'){ closeModal(); return; }
+    if (act === 'copy'){
+      const text = btn.dataset.text;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(() => toast('联系方式已复制'), () => toast('复制失败，请手动记录：' + text));
+      } else { toast('联系方式：' + text); }
+    }
+    if (act === 'mark'){
+      const it = byId(btn.dataset.id);
+      if (it){ it.status = 'claimed'; save(); closeModal(); render(); toast('已标记为认领完成'); }
+    }
+    if (act === 'claim') openClaim(btn.dataset.id);
+    if (act === 'approve' || act === 'reject'){
+      const c = DB.claims.find(x => x.id === btn.dataset.cid);
+      if (c){
+        c.status = act === 'approve' ? 'approved' : 'rejected';
+        if (act === 'approve'){
+          const it = byId(c.itemId); if (it) it.status = 'claimed';
+          DB.messages.unshift({ id:'M-'+Date.now(), at:new Date().toISOString().slice(0,16), title:'认领已通过', body:'「' + (byId(c.itemId) || {}).title + '」的认领申请已通过。', read:false });
+        }
+        save(); closeModal(); render(); toast(act === 'approve' ? '已通过认领申请' : '已拒绝该申请');
+      }
+    }
+});
+
+function openClaim(id){
+  const it = byId(id); if (!it) return;
+  showModal(`
+    <div class="modal-head">
+      <div style="flex:1"><h2 id="modalTitle">认领「${esc(it.title)}」</h2>
+      <p class="note-line" style="margin-top:6px">用只有失主才知道的细节说明物品特征，发布者确认后即可联系交接。</p></div>
+      <button class="btn btn-quiet" data-act="close" aria-label="关闭">${icon('i-close')}</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="claimNote">物品特征与凭证 <b>*</b></label>
+        <textarea class="inp" id="claimNote" maxlength="200" placeholder="例如：伞面的图案、杯子上的贴纸位置、包内的具体物品与证件信息"></textarea>
+        <p class="err" id="claimErr">请至少填写 10 个字，说明可核验的物品细节</p>
+      </div>
+      <div class="field">
+        <label for="claimContact">你的联系方式 <b>*</b></label>
+        <input class="inp" id="claimContact" placeholder="手机号 / 微信 / QQ">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-act="close">取消</button>
+      <button class="btn btn-primary" id="claimSubmit">提交认领申请</button>
+    </div>`);
+  wireModal();
+  $('#claimSubmit').addEventListener('click', () => {
+    const note = $('#claimNote').value.trim(), contact = $('#claimContact').value.trim();
+    if (note.length < 10 || contact.length < 4){
+      $('#claimErr').classList.add('on');
+      if (contact.length < 4) $('#claimContact').focus(); else $('#claimNote').focus();
+      return;
+    }
+    DB.claims.unshift({ id:'C-'+String(Date.now()).slice(-5), itemId:id, by:ME, note:note, contact:contact, status:'pending', at:new Date().toISOString().slice(0,16) });
+    DB.messages.unshift({ id:'M-'+Date.now(), at:new Date().toISOString().slice(0,16), title:'认领申请已提交', body:'「' + it.title + '」的认领申请已提交给 ' + it.owner + '，请等待确认。', read:false });
+    save(); closeModal(); render();
+    toast('认领申请已提交，等待发布者确认');
+  });
+}
+
+/* =========================================================
+   视图二：智能匹配
+   ========================================================= */
+function viewMatch(){
+  const losts = DB.items.filter(i => i.type === 'lost' && i.status !== 'claimed');
+  if (!losts.length){
+    view.innerHTML = `<div class="page-head"><h1>智能匹配</h1><p>选择一条寻物记录，与全部招领记录做相似度比对。</p></div>
+      ${emptyHTML('还没有可用的寻物记录', '先发布一条寻物信息，系统才能为它寻找可能匹配的招领记录。', '<a class="btn btn-primary" href="#/publish">发布寻物信息</a>')}`;
+    return;
+  }
+  if (!S.matchId || !losts.some(i => i.id === S.matchId)) S.matchId = losts[0].id;
+  const q = byId(S.matchId);
+  const res = matchFor(q);
+  const good = res.filter(r => r.score >= 0.4);
+  const best = res[0];
+
+  view.innerHTML = `
+  <div class="page-head">
+    <h1>智能匹配</h1>
+    <p>在浏览器本地完成计算：把标题与描述切成中文二元组，先算 TF-IDF 加权的余弦相似度，再与二元组重合率合成文本相似度，最后和分类、地点、时间三项加权求和。</p>
+  </div>
+  <div class="match-grid">
+    <div class="panel">
+      <h3>选择要匹配的寻物记录</h3>
+      <p class="hint">只比对状态为「等待认领」的招领信息</p>
+      <div class="pick" id="pickList">
+        ${losts.map(i => `<button type="button" data-pick="${esc(i.id)}" aria-pressed="${i.id === q.id}">
+          <span class="mono">${esc(i.id)}</span><b>${esc(i.title)}</b>
+          <em>${esc(buildingOf(i.place))} · ${fmtShort(i.time)}</em>
+        </button>`).join('')}
+      </div>
+      <div class="formula">S = 0.45·文本 + 0.20·分类 + 0.20·地点 + 0.15·时间</div>
+      <div class="algo">
+        <div><b>文本</b><span>字二元组的 TF-IDF 余弦与重合率按 0.55 / 0.45 合成，乘 1.25 归一化</span></div>
+        <div><b>分类</b><span>同类目记 1，否则 0</span></div>
+        <div><b>地点</b><span>同一建筑 0.7，再叠加地点字符串相似度 0.3</span></div>
+        <div><b>时间</b><span>按 72 小时衰减，招领早于丢失时再乘 0.55</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>匹配结果</h3>
+      <p class="hint">「${esc(q.title)}」在 ${res.length} 条招领记录中的相似度排序，分数低于 40% 视为弱相关</p>
+      ${res.length ? res.map(r => `<div class="score-card" role="button" tabindex="0" data-open="${esc(r.item.id)}">
+        <h4>${esc(r.item.title)}</h4>
+        <span class="score-num">${Math.round(r.score*100)}<span style="font-size:12px">%</span></span>
+        <span class="who">${esc(r.item.id)} · ${esc(r.item.place)} · ${fmtShort(r.item.time)}</span>
+        <div class="bar"><i style="width:${Math.round(r.score*100)}%"></i></div>
+        ${r.reasons.length ? `<span class="reasons">${r.reasons.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</span>`
+          : `<span class="reasons"><span class="tag tag-muted">无显著共同特征</span></span>`}
+      </div>`).join('') : emptyHTML('暂无可比对的招领记录', '等新增招领信息后，再回来为这条寻物记录做一次匹配。')}
+      <p class="note-line" style="margin-top:12px">${good.length
+        ? '共 ' + good.length + ' 条记录相似度不低于 40%，最高 ' + Math.round(best.score*100) + '%。'
+        : '当前最高相似度 ' + Math.round(best.score*100) + '%，建议补充物品的颜色、品牌、存放细节等信息后重试。'}</p>
+    </div>
+  </div>`;
+
+  $$('#pickList button', view).forEach(b => b.addEventListener('click', () => {
+    S.matchId = b.dataset.pick;
+    render();
+  }));
+  $$('[data-open]', view).forEach(b => {
+    b.addEventListener('click', () => openDetail(b.dataset.open));
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDetail(b.dataset.open); } });
+  });
+}
+
+/* =========================================================
+   视图三：发布信息
+   ========================================================= */
+function nextId(){
+  const nums = DB.items.map(i => {
+    const m = /-(\d+)$/.exec(String(i.id));
+    return m ? parseInt(m[1], 10) : NaN;
+  }).filter(n => !isNaN(n));
+  const max = nums.length ? Math.max.apply(null, nums) : 0;
+  return 'LF2026-' + String(max + 1).padStart(3, '0');
+}
+function nowLocal(){
+  const d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function viewPublish(){
+  let type = 'lost', imgData = null;
+  view.innerHTML = `
+  <div class="page-head">
+    <h1>发布信息</h1>
+    <p>信息越具体，越容易被正确的人找到。带 <span style="color:var(--stamp)">*</span> 的项目为必填。</p>
+  </div>
+  <form class="form-card" id="pubForm" novalidate>
+    <div class="type-pick" role="group" aria-label="信息类型">
+      <button type="button" data-type="lost" aria-pressed="true"><b>我丢了东西</b><em>发布一条寻物信息</em></button>
+      <button type="button" data-type="found" aria-pressed="false"><b>我捡到东西</b><em>发布一条招领信息</em></button>
+    </div>
+    <div class="field">
+      <label for="pTitle">物品名称 <b>*</b></label>
+      <input class="inp" id="pTitle" maxlength="30" placeholder="如：蓝色保温杯、校园一卡通、黑色双肩包">
+      <p class="err" id="eTitle">请填写至少 3 个字的物品名称</p>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="pCat">物品分类 <b>*</b></label>
+        <select class="inp" id="pCat"><option value="">请选择</option>${CATS.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+        <p class="err" id="eCat">请选择一个分类</p>
+      </div>
+      <div class="field">
+        <label for="pTime"><span id="timeLabel">丢失时间</span> <b>*</b></label>
+        <input class="inp" id="pTime" type="datetime-local" value="${nowLocal()}">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="pBld">大致地点 <b>*</b></label>
+        <select class="inp" id="pBld"><option value="">请选择建筑 / 区域</option>${BUILDINGS.map(b => `<option>${esc(b)}</option>`).join('')}</select>
+        <p class="err" id="eBld">请选择大致地点</p>
+      </div>
+      <div class="field">
+        <label for="pRoom">具体位置（可选）</label>
+        <input class="inp" id="pRoom" maxlength="24" placeholder="如：三楼靠窗第三个座位">
+      </div>
+    </div>
+    <div class="field">
+      <label for="pDesc">详细描述 <b>*</b></label>
+      <textarea class="inp" id="pDesc" maxlength="300" placeholder="颜色、品牌、外观特征、内部物品、丢失或拾获的经过……"></textarea>
+      <div style="display:flex;justify-content:space-between;margin-top:4px">
+        <p class="err" id="eDesc">请至少填写 10 个字，方便他人核对</p>
+        <span class="note-line" id="descCount">0 / 300</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="pContact">联系方式 <b>*</b></label>
+      <input class="inp" id="pContact" maxlength="30" placeholder="手机号 / 微信 / QQ（公开显示给查看者）">
+      <p class="err" id="eContact">请填写有效的联系方式</p>
+    </div>
+    <div class="field">
+      <label for="pImg">物品照片（可选）</label>
+      <input type="file" id="pImg" accept="image/*" class="inp" style="padding:9px 11px">
+      <div id="imgPreview"></div>
+      <p class="note-line" style="margin-top:6px">照片会被压缩到 640 像素以内并保存在本机浏览器，不会上传到任何服务器。</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <button class="btn btn-primary" type="submit" style="flex:1;min-width:160px">${icon('i-plus')}发布信息</button>
+      <a class="btn btn-ghost" href="#/square">返回广场</a>
+    </div>
+  </form>`;
+
+  $$('.type-pick button', view).forEach(b => b.addEventListener('click', () => {
+    type = b.dataset.type;
+    $$('.type-pick button', view).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('#pTime').previousElementSibling.querySelector('#timeLabel').textContent = (type === 'lost' ? '丢失时间' : '拾获时间');
+  }));
+  $('#pDesc').addEventListener('input', e => {
+    $('#descCount').textContent = e.target.value.length + ' / 300';
+    if (e.target.value.trim().length >= 10) $('#eDesc').classList.remove('on');
+  });
+  $('#pImg').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const max = 640, scale = Math.min(1, max / Math.max(im.width, im.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * scale); cv.height = Math.round(im.height * scale);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        imgData = cv.toDataURL('image/jpeg', 0.82);
+        $('#imgPreview').innerHTML = `<div class="preview"><img src="${imgData}" alt="照片预览"><button type="button" id="rmImg" aria-label="移除照片">${icon('i-close')}</button></div>`;
+        $('#rmImg').addEventListener('click', () => { imgData = null; $('#imgPreview').innerHTML = ''; $('#pImg').value = ''; });
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+
+  $('#pubForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('#pTitle').value.trim(), cat = $('#pCat').value, bld = $('#pBld').value;
+    const room = $('#pRoom').value.trim(), desc = $('#pDesc').value.trim(), contact = $('#pContact').value.trim();
+    let ok = true;
+    const flag = (id, bad) => { $('#' + id).classList.toggle('on', bad); if (bad) ok = false; };
+    flag('eTitle', title.length < 3);
+    flag('eCat', !cat);
+    flag('eBld', !bld);
+    flag('eDesc', desc.length < 10);
+    flag('eContact', contact.length < 4);
+    if (!ok){ toast('请补全标注为必填的内容'); return; }
+    const item = {
+      id: nextId(), type: type, title: title, cat: cat,
+      place: bld + (room ? ' ' + room : ''),
+      time: $('#pTime').value || nowLocal(),
+      desc: desc, contact: contact, owner: ME, status: 'open', img: imgData, createdAt: new Date().toISOString().slice(0,16)
+    };
+    DB.items.unshift(item);
+    DB.messages.unshift({ id:'M-'+Date.now(), at:item.createdAt, title:'发布成功：' + item.title, body:'编号 ' + item.id + '，已进入失物广场与匹配池。', read:false });
+    save();
+    toast('发布成功，编号 ' + item.id);
+    location.hash = '#/match';
+    S.matchId = item.id;
+    if (current === 'match') render(); else router();
+  });
+}
+
+/* =========================================================
+   视图四：我的
+   ========================================================= */
+function viewMine(){
+  const tab = S.mineTab;
+  const minePosts = DB.items.filter(i => i.owner === ME);
+  const myClaims = DB.claims.filter(c => c.by === ME);
+  const unread = DB.messages.filter(m => !m.read).length;
+
+  view.innerHTML = `
+  <div class="page-head">
+    <h1>我的</h1>
+    <p>${esc(ME)} · 我发布 ${minePosts.length} 条 · 我发起认领 ${myClaims.length} 条 · 未读消息 ${unread} 条</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="posts" aria-selected="${tab === 'posts'}">我发布的</button>
+    <button role="tab" data-tab="claims" aria-selected="${tab === 'claims'}">我发起的认领</button>
+    <button role="tab" data-tab="msgs" aria-selected="${tab === 'msgs'}">系统消息</button>
+  </div>
+  <section style="max-width:760px">
+    ${tab === 'posts' ? (minePosts.length ? minePosts.map(i => {
+      const cs = DB.claims.filter(c => c.itemId === i.id && c.status === 'pending').length;
+      return `<div class="item-row">
+        <h4>${esc(i.title)}</h4>
+        <span class="sub">${esc(i.id)} · ${esc(i.place)} · ${fmtShort(i.time)} · ${i.status === 'claimed' ? '已认领' : '等待认领'}${cs ? ' · ' + cs + ' 条待处理申请' : ''}</span>
+        <div class="acts">
+          <button class="btn btn-quiet" data-open="${esc(i.id)}">查看</button>
+          ${i.status !== 'claimed' ? `<button class="btn btn-sm" data-mark="${esc(i.id)}">标记已认领</button>` : ''}
+          <button class="btn btn-sm btn-ghost" data-del="${esc(i.id)}">删除</button>
+        </div>
+      </div>`;
+    }).join('') : emptyHTML('你还没有发布过信息', '丢东西或者捡到东西，都可以登记一条。', '<a class="btn btn-primary" href="#/publish">去发布</a>'))
+    : tab === 'claims' ? (myClaims.length ? myClaims.map(c => {
+      const it = byId(c.itemId) || { title:'（记录已删除）', id:c.itemId };
+      return `<div class="item-row">
+        <h4>${esc(it.title)}</h4>
+        <span class="sub">${esc(c.itemId)} · ${esc(c.status === 'approved' ? '已通过' : c.status === 'rejected' ? '未通过' : '等待对方确认')} · 提交于 ${fmtTime(c.at)}</span>
+        <div class="acts"><button class="btn btn-quiet" data-open="${esc(c.itemId)}">查看物品</button></div>
+      </div>`;
+    }).join('') : emptyHTML('还没有认领记录', '在失物广场找到自己的东西，可以提交认领申请。', '<a class="btn" href="#/square">去广场看看</a>'))
+    : (DB.messages.length ? DB.messages.map(m => `<div class="msg">
+        <span class="t">${fmtTime(m.at)}</span>
+        <span class="k ${m.read ? 'read' : ''}"></span>
+        <div><b style="font-weight:600">${esc(m.title)}</b><div style="color:var(--ink-2);font-size:13px">${esc(m.body)}</div></div>
+      </div>`).join('') : emptyHTML('暂时没有消息', '发布、认领、审核等操作的结果会出现在这里。'))}
+  </section>
+  <div class="data-tools">
+    <button class="btn btn-sm" id="exportBtn">导出数据（JSON）</button>
+    <button class="btn btn-sm btn-ghost" id="resetBtn">重置为演示数据</button>
+    <p class="note-line">课程演示：所有数据仅保存在本机浏览器的 localStorage 中，清空浏览器数据会一并清除。</p>
+  </div>`;
+
+  $$('.tabs button', view).forEach(b => b.addEventListener('click', () => { S.mineTab = b.dataset.tab; render(); }));
+  $$('[data-open]', view).forEach(b => b.addEventListener('click', () => openDetail(b.dataset.open)));
+  $$('[data-mark]', view).forEach(b => b.addEventListener('click', () => {
+    const it = byId(b.dataset.mark); if (it){ it.status = 'claimed'; save(); render(); toast('已标记为认领完成'); }
+  }));
+  $$('[data-del]', view).forEach(b => b.addEventListener('click', () => {
+    const it = byId(b.dataset.del); if (!it) return;
+    showModal(`<div class="modal-head"><h2 id="modalTitle">删除这条信息？</h2></div>
+      <div class="modal-body"><p style="font-size:14px;color:var(--ink-2)">「${esc(it.title)}」将从失物广场移除，相关认领申请一并失效，操作不可撤销。</p></div>
+      <div class="modal-foot"><button class="btn" data-act="close">取消</button><button class="btn btn-primary" id="delOk">确认删除</button></div>`);
+    wireModal();
+    $('#delOk').addEventListener('click', () => {
+      DB.items = DB.items.filter(x => x.id !== it.id);
+      DB.claims = DB.claims.filter(c => c.itemId !== it.id);
+      save(); closeModal(); render(); toast('已删除');
+    });
+  }));
+  $('#exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'shiyi-data-' + Date.now() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('数据已导出');
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    showModal(`<div class="modal-head"><h2 id="modalTitle">重置为演示数据？</h2></div>
+      <div class="modal-body"><p style="font-size:14px;color:var(--ink-2)">当前浏览器里的发布、认领与消息记录都会被清除，恢复到初始的 10 条示例数据。</p></div>
+      <div class="modal-foot"><button class="btn" data-act="close">取消</button><button class="btn btn-primary" id="resetOk">确认重置</button></div>`);
+    wireModal();
+    $('#resetOk').addEventListener('click', () => {
+      DB = seed(); save(); closeModal(); S.filter = { type:'all', cat:'', bld:'', range:'all', q:'' }; render(); toast('已恢复演示数据');
+    });
+  });
+  /* 打开消息页即认为已读，用于更新红点 */
+  if (tab === 'msgs' && DB.messages.some(m => !m.read)){ DB.messages.forEach(m => { m.read = true; }); save(); }
+}
+
+/* =========================================================
+   路由与启动
+   ========================================================= */
+let current = '';
+
+function setNav(name){
+  $$('[data-nav]').forEach(a => {
+    if (a.dataset.nav === name) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  const unread = DB.messages.filter(m => !m.read).length;
+  ['#navDot','#tabDot'].forEach(s => { const el = $(s); if (el) el.classList.toggle('on', unread > 0); });
+}
+function render(){
+  if (current === 'square') viewSquare();
+  else if (current === 'match') viewMatch();
+  else if (current === 'publish') viewPublish();
+  else if (current === 'mine') viewMine();
+  setNav(current);
+}
+function router(){
+  const name = (location.hash.replace(/^#\/?/, '').split('/')[0] || 'square');
+  current = ['square','match','publish','mine'].indexOf(name) >= 0 ? name : 'square';
+  if (!location.hash) location.replace('#/square');
+  render();
+  window.scrollTo({ top:0, behavior:'auto' });
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+window.addEventListener('hashchange', router);
+router();
+})();
+</script>
+</body>
+</html>
